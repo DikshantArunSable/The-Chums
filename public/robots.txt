@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://dry-dust-5505.sdikshant25.workers.dev/sitemap.xml
