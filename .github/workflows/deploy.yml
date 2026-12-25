@@ -1,0 +1,31 @@
+name: Deploy Chums Worker & Verify SEO
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate GSC file, robots.txt, and JSON-LD
+        run: |
+          grep -q "google-site-verification: google3f0d13300c938ecf.html" google3f0d13300c938ecf.html
+          grep -q "google-site-verification: google3f0d13300c938ecf.html" public/google3f0d13300c938ecf.html
+          grep -q "application/ld+json" public/index.html
+          test -f worker.js && test -f wrangler.toml
+
+  deploy:
+    needs: validate
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          config: wrangler.toml
